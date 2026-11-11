@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUpFromLine, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Pencil, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -12,7 +12,6 @@ import { EmptyState, ErrorState, ListSkeleton, QueryState } from '../../componen
 import { AdjustmentSheet } from '../../components/inventory/AdjustmentSheet';
 import { LedgerList } from '../../components/inventory/LedgerList';
 import { StockBadge } from '../../components/inventory/StockBadge';
-import { StockMovementSheet } from '../../components/inventory/StockMovementSheet';
 import { PERMISSIONS as P } from '../../constants/permissions';
 import { useAuth } from '../../hooks/useAuth';
 import { useLedger } from '../../hooks/useInventory';
@@ -106,25 +105,6 @@ export function ProductDetailPage() {
             Minimum level {formatNumber(p.minStockLevel)}
           </p>
 
-          {p.isActive && (
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {can(P.INVENTORY_IN) && (
-                <Button variant="in" size="lg" onClick={() => setAction('IN')}>
-                  <ArrowDownToLine className="size-5" aria-hidden /> IN
-                </Button>
-              )}
-              {can(P.INVENTORY_OUT) && (
-                <Button
-                  variant="out"
-                  size="lg"
-                  onClick={() => setAction('OUT')}
-                  disabled={p.stockQuantity <= 0}
-                >
-                  <ArrowUpFromLine className="size-5" aria-hidden /> OUT
-                </Button>
-              )}
-            </div>
-          )}
           {can(P.INVENTORY_ADJUST) && (
             <Button
               variant="secondary"
@@ -146,7 +126,7 @@ export function ProductDetailPage() {
             <Detail label="Unit" value={`${p.unitName} (${p.unitCode})`} />
             <Detail label="HSN code" value={p.hsnCode} />
             <Detail label="GST rate" value={p.gstRate != null ? `${p.gstRate}%` : null} />
-            {can(P.REPORTS_VIEW) && (
+            {can(P.PURCHASE_PRICE) && (
               <Detail label="Purchase price" value={formatCurrency(p.purchasePrice)} />
             )}
             <Detail label="Selling price" value={formatCurrency(p.sellingPrice)} />
@@ -182,15 +162,6 @@ export function ProductDetailPage() {
         </Card>
       )}
 
-      {(action === 'IN' || action === 'OUT') && (
-        <StockMovementSheet
-          key={action}
-          product={p}
-          mode={action}
-          open
-          onClose={() => setAction(null)}
-        />
-      )}
       {action === 'adjust' && <AdjustmentSheet product={p} open onClose={() => setAction(null)} />}
       <ConfirmDialog
         open={action === 'delete'}

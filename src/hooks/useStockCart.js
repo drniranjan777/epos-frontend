@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { productDetails } from '../utils/productLabel';
 
 /**
  * Cart reducer for multi-item Stock IN / OUT / Transfer. Quantities (and Stock IN purchase
@@ -27,6 +28,8 @@ export function cartReducer(lines, action) {
           name: product.name,
           sku: product.sku,
           partNumber: product.partNumber ?? null,
+          // SKU, category, brand, model: SKUs can be shared, so lines show more than the code.
+          details: productDetails(product),
           unitCode: product.unitCode,
           allowDecimal: Boolean(product.unitAllowDecimal),
           available: Number(product.stockQuantity),

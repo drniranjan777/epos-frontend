@@ -76,6 +76,7 @@ const CompanySettingsPage = page(
   () => import('../pages/settings/CompanySettingsPage'),
   'CompanySettingsPage',
 );
+const ResetDataPage = page(() => import('../pages/settings/ResetDataPage'), 'ResetDataPage');
 const AccountPage = page(() => import('../pages/auth/AccountPage'), 'AccountPage');
 
 /** Wraps a page element with a permission check. */
@@ -217,6 +218,7 @@ export const router = createBrowserRouter([
                     path: 'settings/company',
                     element: guard([P.SETTINGS_MANAGE], <CompanySettingsPage />),
                   },
+                  { path: 'settings/reset', element: guard([P.DATA_RESET], <ResetDataPage />) },
                   { path: 'account', element: <AccountPage /> },
                   { path: '*', element: <NotFoundPage /> },
                 ],

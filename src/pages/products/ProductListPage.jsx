@@ -16,6 +16,7 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { useProducts } from '../../hooks/useProducts';
 import { useUrlFilters } from '../../hooks/useUrlFilters';
 import { formatCurrency, formatQty } from '../../utils/format';
+import { productDetails } from '../../utils/productLabel';
 
 export function ProductListPage() {
   const { can } = useAuth();
@@ -38,7 +39,7 @@ export function ProductListPage() {
         <>
           <span className="font-medium">{p.name}</span>
           <span className="block text-xs text-slate-500">
-            {[p.sku, p.partNumber].filter(Boolean).join(' · ')}
+            {[p.sku, p.partNumber, p.categoryName].filter(Boolean).join(' · ')}
           </span>
         </>
       ),
@@ -118,9 +119,7 @@ export function ProductListPage() {
                       <p className="truncate font-medium">
                         {p.name} {!p.isActive && <Badge>Inactive</Badge>}
                       </p>
-                      <p className="truncate text-sm text-slate-500">
-                        {[p.sku, p.brandName, p.machineModel].filter(Boolean).join(' · ')}
-                      </p>
+                      <p className="truncate text-sm text-slate-500">{productDetails(p)}</p>
                       <p className="text-sm text-slate-700">{formatCurrency(p.sellingPrice)}</p>
                     </div>
                     <div className="shrink-0 text-right">

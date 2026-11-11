@@ -29,4 +29,13 @@ export const PERMISSIONS = Object.freeze({
   USERS_MANAGE: 'users.manage',
   ROLES_MANAGE: 'roles.manage',
   SETTINGS_MANAGE: 'settings.manage',
+  DATA_RESET: 'data.reset',
 });
+
+/** Only the Admin role holds these (purchase prices and billing invoices, data reset). */
+export const ADMIN_ONLY_PERMISSIONS = [
+  'purchase.price',
+  'purchase.view',
+  'purchase.pay',
+  'data.reset',
+];

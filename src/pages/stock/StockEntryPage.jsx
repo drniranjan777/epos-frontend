@@ -15,7 +15,13 @@ import { priceChange, useStockCart } from '../../hooks/useStockCart';
 import { useCreateMovement } from '../../hooks/useStockDocuments';
 import { getErrorCode, getErrorMessage } from '../../utils/apiError';
 import { cn } from '../../utils/cn';
-import { formatCurrency, formatNumber, partsSummary } from '../../utils/format';
+import {
+  formatCurrency,
+  formatDate,
+  formatNumber,
+  partsSummary,
+  todayIso,
+} from '../../utils/format';
 
 const MODES = {
   OUT: {
@@ -33,6 +39,8 @@ const MODES = {
 };
 
 const EMPTY_DETAILS = {
+  // '' = today. Only a date the person picks is sent, so the server's own "today" applies otherwise.
+  date: '',
   invoiceNumber: '',
   customer: null,
   // Text typed in the customer box that has not been picked or added yet.
@@ -45,10 +53,7 @@ const EMPTY_DETAILS = {
 function shortageMessages(error) {
   const lines = error?.response?.data?.error?.details?.lines ?? [];
   return Object.fromEntries(
-    lines.map((l) => [
-      l.productId,
-      `Only ${formatNumber(l.available)} ${l.unitCode} available now`,
-    ]),
+    lines.map((l) => [l.productId, `Only ${formatNumber(l.available)} ${l.unitCode} available`]),
   );
 }
 
@@ -64,6 +69,7 @@ function StockEntryForm({ mode, branch }) {
   // Identifies this entry to the server, so a repeated submit is not booked twice.
   const requestId = useRef(crypto.randomUUID());
   const [details, setDetails] = useState(EMPTY_DETAILS);
+  const [dateError, setDateError] = useState(null);
   const [invoiceError, setInvoiceError] = useState(null);
   const [customerError, setCustomerError] = useState(null);
   const [serverLineErrors, setServerLineErrors] = useState({});
@@ -74,6 +80,7 @@ function StockEntryForm({ mode, branch }) {
   function resetAll() {
     cart.reset();
     setDetails(EMPTY_DETAILS);
+    setDateError(null);
     setInvoiceError(null);
     setCustomerError(null);
     setServerLineErrors({});
@@ -87,6 +94,10 @@ function StockEntryForm({ mode, branch }) {
       return toast.error(
         priced ? 'Fix the highlighted quantities and prices' : 'Fix the highlighted quantities',
       );
+    }
+    if (details.date && details.date > todayIso()) {
+      setDateError('Date cannot be in the future');
+      return undefined;
     }
     if (!details.noBill && !details.invoiceNumber.trim()) {
       setInvoiceError('Enter the invoice number, or switch on "No bill"');
@@ -107,6 +118,8 @@ function StockEntryForm({ mode, branch }) {
         invoiceNumber: details.noBill ? null : details.invoiceNumber.trim(),
         customerId: details.noBill ? null : (details.customer?.id ?? null),
         note: details.note.trim() || null,
+        // The date of the transaction itself; the time it is recorded is always taken by the server.
+        ...(details.date && details.date !== todayIso() ? { date: details.date } : {}),
         clientRequestId: requestId.current,
         items: cart.lines.map((l) => ({
           productId: l.productId,
@@ -126,6 +139,8 @@ function StockEntryForm({ mode, branch }) {
       if (getErrorCode(error) === 'INSUFFICIENT_STOCK') {
         setServerLineErrors(shortageMessages(error));
       }
+      const dateIssue = error?.response?.data?.error?.details?.find?.((d) => d.field === 'date');
+      if (dateIssue) setDateError(dateIssue.message);
       const invoiceIssue = error?.response?.data?.error?.details?.find?.(
         (d) => d.field === 'invoiceNumber',
       );
@@ -148,6 +163,31 @@ function StockEntryForm({ mode, branch }) {
         </div>
         <BranchSelect />
       </div>
+
+      <Field
+        label={`${isOut ? 'Stock OUT' : 'Stock IN'} date`}
+        error={dateError}
+        hint={
+          details.date && details.date < todayIso()
+            ? 'Backdated entry'
+            : 'Today. Pick an earlier day for an old bill.'
+        }
+        className="mb-3 sm:max-w-xs"
+      >
+        {(aria) => (
+          <Input
+            {...aria}
+            type="date"
+            max={todayIso()}
+            value={details.date || todayIso()}
+            invalid={Boolean(dateError)}
+            onChange={(e) => {
+              update({ date: e.target.value });
+              setDateError(null);
+            }}
+          />
+        )}
+      </Field>
 
       <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <Field label="Invoice Number" error={invoiceError}>
@@ -258,6 +298,13 @@ function StockEntryForm({ mode, branch }) {
           {partsSummary(cart.totals.parts, cart.totals.units)} at{' '}
           <span className="font-semibold text-slate-900">{branch.name}</span>
           {details.noBill ? ' (no bill)' : ` · invoice ${details.invoiceNumber.trim()}`}
+          {details.date && details.date < todayIso() && (
+            <>
+              {' '}
+              · dated{' '}
+              <span className="font-semibold text-slate-900">{formatDate(details.date)}</span>
+            </>
+          )}
           {!details.noBill && details.customer && (
             <> · {details.customer.companyName || details.customer.name}</>
           )}

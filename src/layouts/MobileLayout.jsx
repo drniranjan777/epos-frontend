@@ -82,13 +82,13 @@ export function MobileLayout() {
       >
         <ul className="flex h-16">
           {items.map(({ to, label, shortLabel, icon: Icon, end }) => (
-            <li key={to} className="flex-1">
+            <li key={to} className="min-w-0 flex-1">
               <NavLink
                 to={to}
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium',
+                    'flex h-full flex-col items-center justify-center gap-1 px-0.5 text-[10px] leading-none font-medium min-[360px]:text-[11px]',
                     isActive ? 'text-slate-900' : 'text-slate-500',
                   )
                 }
@@ -97,25 +97,25 @@ export function MobileLayout() {
                   <>
                     <span
                       className={cn(
-                        'flex h-7 w-12 items-center justify-center rounded-full transition',
+                        'flex h-7 w-10 items-center justify-center rounded-full transition min-[380px]:w-12',
                         isActive && 'bg-brand-100',
                       )}
                     >
                       <Icon className={cn('size-5', isActive && 'text-brand-700')} aria-hidden />
                     </span>
-                    {shortLabel ?? label}
+                    <span className="max-w-full truncate">{shortLabel ?? label}</span>
                   </>
                 )}
               </NavLink>
             </li>
           ))}
-          <li className="flex-1">
+          <li className="min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500"
+              className="flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 text-[10px] leading-none font-medium text-slate-500 min-[360px]:text-[11px]"
             >
-              <span className="flex h-7 w-12 items-center justify-center">
+              <span className="flex h-7 w-10 items-center justify-center min-[380px]:w-12">
                 <Menu className="size-5" aria-hidden />
               </span>
               More

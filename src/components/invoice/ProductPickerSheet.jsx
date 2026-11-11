@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useProductSearch } from '../../hooks/useInventory';
 import { formatCurrency, formatQty } from '../../utils/format';
+import { productDetails } from '../../utils/productLabel';
 import { SearchInput } from '../common/SearchInput';
 import { Sheet } from '../common/Sheet';
 import { EmptyState, ErrorState, ListSkeleton } from '../common/States';
@@ -45,7 +46,7 @@ export function ProductPickerSheet({ open, onClose, onPick, selectedIds }) {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{product.name}</p>
                       <p className="truncate text-sm text-slate-500">
-                        {product.sku} · {formatCurrency(product.sellingPrice)} · GST{' '}
+                        {productDetails(product)} · {formatCurrency(product.sellingPrice)} · GST{' '}
                         {product.gstRate ?? 0}%
                       </p>
                     </div>

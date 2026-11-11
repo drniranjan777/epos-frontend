@@ -9,6 +9,7 @@ import { Sheet } from '../../components/common/Sheet';
 import { ListSkeleton, QueryState } from '../../components/common/States';
 import { TextField } from '../../components/forms/Field';
 import { useDeleteRole, usePermissionList, useRoles, useSaveRole } from '../../hooks/useAdmin';
+import { ADMIN_ONLY_PERMISSIONS } from '../../constants/permissions';
 import { useAuth } from '../../hooks/useAuth';
 import { applyFieldErrors, getErrorMessage } from '../../utils/apiError';
 
@@ -72,7 +73,8 @@ function RoleForm({ role, onClose }) {
       name: values.name.trim(),
       description: values.description.trim() || null,
     };
-    if (!isSystem) payload.permissions = [...selected];
+    if (!isSystem)
+      {payload.permissions = [...selected].filter((c) => !ADMIN_ONLY_PERMISSIONS.includes(c));}
     try {
       await save.mutateAsync(payload);
       if (role?.id === user.roleId) await reloadUser();
@@ -134,7 +136,9 @@ function RoleForm({ role, onClose }) {
           <ListSkeleton rows={4} />
         ) : (
           <div className="space-y-4">
-            {groupByModule(permissions.data ?? []).map(([module, items]) => {
+            {groupByModule(
+              (permissions.data ?? []).filter((p) => !ADMIN_ONLY_PERMISSIONS.includes(p.code)),
+            ).map(([module, items]) => {
               const codes = items.map((p) => p.code);
               const allOn = codes.every((c) => selected.has(c));
               return (

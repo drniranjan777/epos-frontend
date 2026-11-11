@@ -6,6 +6,7 @@ import { useProductSearch } from '../../hooks/useInventory';
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition';
 import { cn } from '../../utils/cn';
 import { formatNumber } from '../../utils/format';
+import { productDetails } from '../../utils/productLabel';
 import { stockStatus } from '../../utils/stock';
 import { parseVoiceQuery } from '../../utils/voiceQuery';
 import { SearchInput } from '../common/SearchInput';
@@ -215,16 +216,12 @@ export function ProductResults({ branchName, capped, onAdd, cartQuantities }) {
                     type="button"
                     disabled={disabled}
                     onClick={() => add(product)}
-                    aria-label={`${product.name}, ${product.sku}, ${formatNumber(product.stockQuantity)} in ${branchName}${inCart ? `, ${inCart} in entry` : ', add'}`}
+                    aria-label={`${product.name}, ${productDetails(product)}, ${formatNumber(product.stockQuantity)} in ${branchName}${inCart ? `, ${inCart} in entry` : ', add'}`}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-slate-50 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-slate-900">{product.name}</p>
-                      <p className="truncate text-xs text-slate-500">
-                        {[product.sku, product.partNumber, product.machineModel]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
+                      <p className="truncate text-xs text-slate-500">{productDetails(product)}</p>
                     </div>
                     <span
                       className={cn(

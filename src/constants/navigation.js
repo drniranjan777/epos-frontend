@@ -6,6 +6,7 @@ import {
   Boxes,
   Building2,
   ClipboardList,
+  DatabaseZap,
   FileText,
   History,
   LayoutDashboard,
@@ -70,7 +71,7 @@ export const NAV_SECTIONS = [
         shortLabel: 'Transfers',
         icon: ArrowLeftRight,
         anyOf: [P.TRANSFER_REQUEST, P.TRANSFER_APPROVE, P.TRANSFER_RECEIVE],
-        mobilePriority: 5,
+        mobilePriority: 6,
       },
       {
         to: '/inventory',
@@ -131,7 +132,7 @@ export const NAV_SECTIONS = [
         label: 'Products',
         icon: Package,
         anyOf: [P.PRODUCTS_VIEW],
-        mobilePriority: 6,
+        mobilePriority: 5,
       },
       { to: '/settings/masters', label: 'Masters', icon: ListTree, anyOf: [P.MASTERS_MANAGE] },
       { to: '/settings/gst', label: 'GST Master', icon: Percent, anyOf: [P.GST_MANAGE] },
@@ -154,11 +155,13 @@ export const NAV_SECTIONS = [
         icon: Building2,
         anyOf: [P.SETTINGS_MANAGE],
       },
+      { to: '/settings/reset', label: 'Reset Data', icon: DatabaseZap, anyOf: [P.DATA_RESET] },
     ],
   },
 ];
 
-export const MAX_BOTTOM_NAV_ITEMS = 4;
+/** Home, OUT, IN, Invoices, Products; "More" is the sixth button. */
+export const MAX_BOTTOM_NAV_ITEMS = 5;
 
 export function visibleSections(canAny) {
   return NAV_SECTIONS.map((section) => ({

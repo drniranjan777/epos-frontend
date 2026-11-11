@@ -69,6 +69,7 @@ export function MovementDetailPage() {
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Detail label="Transaction date">{formatDate(m.movementDate)}</Detail>
           <Detail label="Invoice number">
             {m.noBill ? <Badge>No bill</Badge> : m.invoiceNumber}
           </Detail>

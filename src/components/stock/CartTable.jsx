@@ -148,7 +148,7 @@ export function CartTable({
                 <div className="col-span-3 min-w-0 sm:col-span-1">
                   <p className="truncate text-sm font-medium text-slate-900">{line.name}</p>
                   <p className="truncate text-xs text-slate-500">
-                    {[line.sku, line.partNumber].filter(Boolean).join(' · ')}
+                    {line.details ?? [line.sku, line.partNumber].filter(Boolean).join(' · ')}
                     {capped && ` · ${line.available} ${line.unitCode} available`}
                   </p>
                 </div>

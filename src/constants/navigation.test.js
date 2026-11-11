@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_BOTTOM_NAV_ITEMS,
   NAV_SECTIONS,
   activeSectionId,
   bottomNavItems,
@@ -43,15 +44,46 @@ describe('navigation by permission', () => {
     expect(labels).not.toContain('Masters');
   });
 
-  it('puts Stock OUT, Stock IN and transfers in the warehouse bottom bar', () => {
+  it('puts Stock OUT, Stock IN, products and transfers in the warehouse bottom bar', () => {
     const items = bottomNavItems(canAnyOf(WAREHOUSE));
-    expect(items.map((i) => i.to)).toEqual(['/', '/stock/out', '/stock/in', '/transfers']);
+    expect(items.map((i) => i.to)).toEqual([
+      '/',
+      '/stock/out',
+      '/stock/in',
+      '/products',
+      '/transfers',
+    ]);
   });
 
-  it('gives salesmen invoices in the bottom bar and caps it at four items', () => {
+  it('gives salesmen invoices and products in the bottom bar', () => {
     const items = bottomNavItems(canAnyOf(SALESMAN));
-    expect(items).toHaveLength(4);
-    expect(items.map((i) => i.to)).toEqual(['/', '/stock/out', '/invoices', '/products']);
+    expect(items.map((i) => i.to)).toEqual([
+      '/',
+      '/stock/out',
+      '/invoices',
+      '/products',
+      '/inventory/ledger',
+    ]);
+  });
+
+  it('shows Home, OUT, IN, Invoices, Products (then More) to a user who can do everything', () => {
+    const everything = Object.values(P);
+    const items = bottomNavItems(canAnyOf(everything));
+    expect(items.map((i) => i.shortLabel ?? i.label)).toEqual([
+      'Home',
+      'OUT',
+      'IN',
+      'Invoices',
+      'Products',
+    ]);
+    expect(MAX_BOTTOM_NAV_ITEMS + 1).toBe(6);
+  });
+
+  it('offers Reset Data only with data.reset', () => {
+    const labels = (granted) =>
+      visibleSections(canAnyOf(granted)).flatMap((s) => s.items.map((i) => i.label));
+    expect(labels([P.DATA_RESET])).toContain('Reset Data');
+    expect(labels(WAREHOUSE)).not.toContain('Reset Data');
   });
 
   it('shows branch administration only with branches.manage', () => {
@@ -89,6 +121,7 @@ describe('navigation structure', () => {
         '/users',
         '/settings/branches',
         '/settings/company',
+        '/settings/reset',
       ].sort(),
     );
     expect(items.every((i) => i.anyOf.length > 0 && i.icon && i.label)).toBe(true);
@@ -104,6 +137,7 @@ describe('navigation structure', () => {
     expect(section('/invoices/12')).toBe('sales');
     expect(section('/billing-invoices/3')).toBe('sales');
     expect(section('/settings/company')).toBe('administration');
+    expect(section('/settings/reset')).toBe('administration');
     expect(section('/account')).toBeNull();
   });
 

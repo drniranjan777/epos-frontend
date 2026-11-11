@@ -8,7 +8,9 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { SearchInput } from '../../components/common/SearchInput';
 import { EmptyState, QueryState } from '../../components/common/States';
 import { Input } from '../../components/forms/Field';
+import { PERMISSIONS as P } from '../../constants/permissions';
 import { useMovementReport, useStockValuation } from '../../hooks/useAdmin';
+import { useAuth } from '../../hooks/useAuth';
 import { useDebounce } from '../../hooks/useDebounce';
 import { cn } from '../../utils/cn';
 import { formatCurrency, formatNumber, todayIso } from '../../utils/format';
@@ -45,6 +47,8 @@ function ProductCell({ row }) {
 }
 
 function StockValuationReport() {
+  // Purchase price and value are Admin-only; the server leaves them out for everyone else.
+  const showCost = useAuth().can(P.PURCHASE_PRICE);
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search.trim());
   const report = useStockValuation({ search: debounced || undefined });
@@ -57,8 +61,20 @@ function StockValuationReport() {
       align: 'right',
       cell: (r) => `${formatNumber(r.stockQuantity)} ${r.unitCode}`,
     },
-    { header: 'Purchase price', align: 'right', cell: (r) => formatCurrency(r.purchasePrice) },
-    { header: 'Purchase value', align: 'right', cell: (r) => formatCurrency(r.purchaseValue) },
+    ...(showCost
+      ? [
+          {
+            header: 'Purchase price',
+            align: 'right',
+            cell: (r) => formatCurrency(r.purchasePrice),
+          },
+          {
+            header: 'Purchase value',
+            align: 'right',
+            cell: (r) => formatCurrency(r.purchaseValue),
+          },
+        ]
+      : []),
     { header: 'Selling value', align: 'right', cell: (r) => formatCurrency(r.sellingValue) },
   ];
 
@@ -71,9 +87,9 @@ function StockValuationReport() {
         'Category',
         'Stock',
         'Unit',
-        'Purchase price',
+        ...(showCost ? ['Purchase price'] : []),
         'Selling price',
-        'Purchase value',
+        ...(showCost ? ['Purchase value'] : []),
         'Selling value',
       ],
       report.data.rows.map((r) => [
@@ -82,9 +98,9 @@ function StockValuationReport() {
         r.categoryName,
         r.stockQuantity,
         r.unitCode,
-        r.purchasePrice,
+        ...(showCost ? [r.purchasePrice] : []),
         r.sellingPrice,
-        r.purchaseValue,
+        ...(showCost ? [r.purchaseValue] : []),
         r.sellingValue,
       ]),
     );
@@ -111,12 +127,14 @@ function StockValuationReport() {
         {(data) => (
           <>
             <div className="mb-4 grid grid-cols-2 gap-3">
-              <Card className="p-4">
-                <p className="text-sm text-slate-500">Stock value at purchase price</p>
-                <p className="tabular mt-1 text-xl font-bold">
-                  {formatCurrency(data.totals.purchaseValue)}
-                </p>
-              </Card>
+              {showCost && (
+                <Card className="p-4">
+                  <p className="text-sm text-slate-500">Stock value at purchase price</p>
+                  <p className="tabular mt-1 text-xl font-bold">
+                    {formatCurrency(data.totals.purchaseValue)}
+                  </p>
+                </Card>
+              )}
               <Card className="p-4">
                 <p className="text-sm text-slate-500">Stock value at selling price</p>
                 <p className="tabular mt-1 text-xl font-bold">
@@ -134,12 +152,12 @@ function StockValuationReport() {
                     <div className="min-w-0">
                       <p className="truncate font-medium">{r.name}</p>
                       <p className="text-sm text-slate-500">
-                        {formatNumber(r.stockQuantity)} {r.unitCode} ×{' '}
-                        {formatCurrency(r.purchasePrice)}
+                        {formatNumber(r.stockQuantity)} {r.unitCode}
+                        {showCost && <> × {formatCurrency(r.purchasePrice)}</>}
                       </p>
                     </div>
                     <p className="tabular shrink-0 font-semibold">
-                      {formatCurrency(r.purchaseValue)}
+                      {formatCurrency(showCost ? r.purchaseValue : r.sellingValue)}
                     </p>
                   </div>
                 )}

@@ -10,6 +10,8 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { ErrorState, ListSkeleton } from '../../components/common/States';
 import { StickyActionBar } from '../../components/common/StickyActionBar';
 import { SelectField, Switch, TextAreaField, TextField } from '../../components/forms/Field';
+import { PERMISSIONS as P } from '../../constants/permissions';
+import { useAuth } from '../../hooks/useAuth';
 import { useActiveMasterList } from '../../hooks/useMasters';
 import { useProduct, useSaveProduct } from '../../hooks/useProducts';
 import { applyFieldErrors, getErrorMessage } from '../../utils/apiError';
@@ -85,6 +87,9 @@ export function ProductFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const { can } = useAuth();
+  // Purchase price is Admin-only: other users never see or send it.
+  const showCost = can(P.PURCHASE_PRICE);
   const product = useProduct(id);
   const save = useSaveProduct(id);
   const categories = useActiveMasterList('categories');
@@ -112,7 +117,8 @@ export function ProductFormPage() {
   }, [product.data, reset]);
 
   async function onSubmit(values) {
-    const { openingStock, ...rest } = emptyToNull(values);
+    const { openingStock, purchasePrice, ...fields } = emptyToNull(values);
+    const rest = showCost ? { ...fields, purchasePrice } : fields;
     const payload = isEdit ? rest : { ...rest, openingStock };
     try {
       const saved = await save.mutateAsync(payload);
@@ -155,6 +161,7 @@ export function ProductFormPage() {
           />
           <TextField
             label="SKU / Product code"
+            hint="Several products can share a code"
             required
             autoCapitalize="characters"
             register={register('sku')}
@@ -222,12 +229,15 @@ export function ProductFormPage() {
               </option>
             ))}
           </SelectField>
-          <TextField
-            label="Purchase price (₹)"
-            inputMode="decimal"
-            register={register('purchasePrice')}
-            error={errors.purchasePrice}
-          />
+          {showCost && (
+            <TextField
+              label="Purchase price (₹)"
+              inputMode="decimal"
+              hint="Only Admin can see this"
+              register={register('purchasePrice')}
+              error={errors.purchasePrice}
+            />
+          )}
           <TextField
             label="Selling price (₹)"
             inputMode="decimal"
